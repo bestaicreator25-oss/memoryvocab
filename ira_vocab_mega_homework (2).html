@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LESSONVERSE PRO • Ira's Vocab Homework — Mega-Memory, Spelling & Listening</title>
+  <style>
+    :root {
+      --bg-base: #eef4fb;
+      --ink: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --orange: #ea580c;
+      --teal: #0d9488;
+      --purple: #7c3aed;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --glass: rgba(255, 255, 255, 0.94);
+      --border: #dbeafe;
+      --shadow-3d: 0 9px 0 #cbd5e1, 0 22px 44px rgba(15, 23, 42, 0.12);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      color: var(--ink);
+      line-height: 1.55;
+      padding-bottom: 95px;
+      background:
+        radial-gradient(circle at 8% 6%, rgba(37, 99, 235, 0.16) 0%, transparent 36%),
+        radial-gradient(circle at 92% 14%, rgba(234, 88, 12, 0.15) 0%, transparent 36%),
+        radial-gradient(circle at 50% 60%, rgba(13, 148, 136, 0.11) 0%, transparent 45%),
+        radial-gradient(#cbd5e1 1.3px, transparent 1.3px),
+        var(--bg-base);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px, 100% 100%;
+    }
+
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      border-bottom: 2px solid #bfdbfe;
+      padding: 12px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 8px 13px;
+      border-radius: 14px;
+      box-shadow: 0 4px 0 #1e3a8a;
+      transform: rotate(-2deg);
+    }
+    .brand-title { font-weight: 900; font-size: 1.04rem; }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+
+    .controls-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .xp-pill {
+      background: linear-gradient(180deg, #fef9c3, #fde047);
+      border: 2px solid #f59e0b;
+      color: #78350f;
+      font-weight: 900;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      box-shadow: 0 3px 0 #d97706;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: #e2e8f0;
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .speed-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .speed-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 0 var(--primary-dark);
+    }
+
+    .mode-toggle {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #020617;
+    }
+    .mode-toggle.celta-active { background: var(--teal); box-shadow: 0 4px 0 #0f766e; }
+
+    .container { max-width: 1080px; margin: 22px auto; padding: 0 16px; }
+
+    #celta-panel {
+      display: none;
+      background: #fff;
+      border: 3px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-3d);
+    }
+    #celta-panel.open { display: block; }
+
+    .stage {
+      position: relative;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 2.5px solid #ffffff;
+      border-radius: var(--radius);
+      padding: 26px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow-3d);
+      overflow: hidden;
+    }
+    .stage::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 7px;
+      background: linear-gradient(90deg, #2563eb, #7c3aed, #ea580c, #16a34a, #0d9488);
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed #cbd5e1;
+    }
+    .stage-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .stage-title { margin: 6px 0 0; font-size: 1.38rem; font-weight: 900; }
+    .ua-hint { font-size: 0.92rem; color: var(--muted); margin: 3px 0 0; font-weight: 600; }
+
+    .speak-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #eff6ff, #dbeafe);
+      color: #1d4ed8;
+      border: 2px solid #93c5fd;
+      border-radius: 12px;
+      padding: 7px 13px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #60a5fa;
+      transition: transform 0.1s ease;
+    }
+    .speak-btn:hover { background: #dbeafe; }
+    .speak-btn:active { transform: translateY(2px); box-shadow: none; }
+    .mini-audio { padding: 4px 10px; font-size: 0.8rem; border-radius: 10px; }
+
+    /* Cheerful Encouraging Coach Box */
+    .cheer-box {
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .cheer-box.show { display: block; }
+    .cheer-box.encouragement {
+      background: #fff7ed;
+      border: 2px solid #fdba74;
+      color: #9a3412;
+    }
+    .cheer-box.celebration {
+      background: #ecfdf5;
+      border: 2px solid #4ade80;
+      color: #14532d;
+    }
+
+    /* 1. Blur Recall Cards (Memory) */
+    .blur-recall-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .blur-card {
+      background: #fff;
+      border: 2px solid #93c5fd;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 4px 0 #93c5fd;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+    .blur-card.revealed { background: #f0fdf4; border-color: #22c55e; box-shadow: 0 4px 0 #86efac; }
+    .blur-ua-prompt { font-weight: 800; font-size: 0.88rem; color: #1e3a8a; }
+    .blurred-secret {
+      width: 100%;
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: #e2e8f0;
+      font-weight: 900;
+      font-size: 0.96rem;
+      color: #0f172a;
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.3s ease, background 0.3s ease;
+    }
+    .blur-card.revealed .blurred-secret { filter: blur(0px); background: #dcfce7; color: #14532d; }
+    .blur-actions { display: flex; gap: 6px; width: 100%; justify-content: center; }
+
+    /* 2. Verb Sorter (Memory + Meaning) */
+    .sorter-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+      min-height: 44px;
+      padding: 10px;
+      background: #fff;
+      border-radius: 14px;
+      border: 2px dashed #94a3b8;
+    }
+    .sort-chip {
+      background: #eff6ff;
+      border: 2px solid #3b82f6;
+      color: #1e3a8a;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #60a5fa;
+    }
+    .sort-chip.selected { background: #f59e0b; border-color: #b45309; color: #fff; transform: scale(1.06); }
+    .buckets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .bucket-box {
+      background: #fff;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 12px;
+      min-height: 110px;
+      cursor: pointer;
+    }
+    .bucket-box:hover { border-color: var(--primary); }
+    .bucket-title {
+      font-weight: 900;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      display: inline-block;
+    }
+    .bucket-items { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sorted-badge {
+      background: #dcfce7;
+      border: 1.5px solid #22c55e;
+      color: #14532d;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* 3. Spelling Lab (Letter Tiles + Typing Check) */
+    .spell-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .spell-box {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 13px;
+    }
+    .spell-box.solved { background: #f0fdf4; border-color: #22c55e; }
+    .spell-slots {
+      min-height: 38px;
+      border: 2px dashed #f59e0b;
+      border-radius: 10px;
+      padding: 6px 8px;
+      margin: 8px 0;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #1e3a8a;
+      background: #fffbeb;
+    }
+    .letter-btn {
+      background: #fff;
+      border: 2px solid #93c5fd;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-weight: 900;
+      margin: 2px;
+      cursor: pointer;
+    }
+    .type-spell-input {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 2px solid #93c5fd;
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    /* 4. Listening Dictation / Sound Match */
+    .listen-card {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .listen-card.solved { background: #f0fdf4; border-color: #22c55e; }
+    .choice-group { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+    .choice-btn {
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 5px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+    .choice-btn:hover { border-color: var(--primary); }
+    .choice-btn.correct { background: var(--success-bg); border-color: var(--success); color: #14532d; }
+    .choice-btn.wrong { background: var(--error-bg); border-color: var(--error); color: #7f1d1d; }
+
+    /* 5. Word-Tile Sentence Builders */
+    .tile-puzzle {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    .tile-puzzle.solved { background: #f0fdf4; border-color: #22c55e; }
+    .tile-answer-bar {
+      min-height: 44px;
+      background: #f8fafc;
+      border: 2px dashed #60a5fa;
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      margin: 8px 0;
+    }
+    .tile-bank { display: flex; flex-wrap: wrap; gap: 7px; }
+    .word-tile {
+      background: #fff;
+      border: 2px solid #93c5fd;
+      color: #1e3a8a;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 5px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #93c5fd;
+    }
+    .word-tile.in-slot { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+
+    .action-btn {
+      background: linear-gradient(135deg, #16a34a, #0d9488);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #115e59;
+    }
+
+    .award-banner {
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #fef9c3, #dcfce7);
+      border: 2.5px solid #4ade80;
+      border-radius: 20px;
+      margin-top: 16px;
+    }
+
+    .teacher-drawer { margin-top: 18px; border-top: 1.5px dashed #cbd5e1; padding-top: 10px; }
+    .teacher-toggle {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .teacher-body {
+      display: none;
+      margin-top: 8px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .teacher-body.open { display: block; }
+    .teacher-body textarea {
+      width: 100%;
+      min-height: 60px;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">IRA • VOCAB HOMEWORK • 3D</div>
+      <div>
+        <div class="brand-title">Step 1 Mega-Memory Homework: Sports, Free Time &amp; Daily Verbs</div>
+        <div class="brand-sub">Memory • Spelling • Listening • British English Audio (en-GB)</div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="xp-pill" id="xp-display">⭐ 0 XP</div>
+      <div class="speed-group" title="British English Speech Rate">
+        <button class="speed-btn" onclick="setRate(0.7, this)">0.7x</button>
+        <button class="speed-btn active" onclick="setRate(0.75, this)">0.75x</button>
+        <button class="speed-btn" onclick="setRate(0.95, this)">0.95x</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+<!-- ACTIVITY 1: BLUR MEMORY RECALL -->
+    <section class="stage" id="act-memory">
+      <div class="stage-header">
+        <div>
+          <span class="stage-tag">🕵️‍♀️ Activity 1 • Memory Recall (Запам’ятовування)</span>
+          <h2 class="stage-title">Say It First, Then Unblur &amp; Listen!</h2>
+          <p class="ua-hint">Подивись на підказку, скажи фразу англійською вголос, а потім натисни на розмите поле, щоб відкрити і почути!</p>
+        </div>
+        <button class="speak-btn" onclick="toggleAllBlur()">👁️ Show / Blur All</button>
+      </div>
+      <div class="blur-recall-grid" id="blur-recall-grid"></div>
+      <div class="cheer-box" id="cheer-memory"></div>
+</div>
+    </section>
+
+    <!-- ACTIVITY 2: VERB BUCKET SORTER -->
+    <section class="stage" id="act-sorter">
+      <div class="stage-header">
+        <div>
+          <span class="stage-tag">🧲 Activity 2 • Meaning &amp; Collocations Sorter</span>
+          <h2 class="stage-title">Sort into PLAY • DO • GO • EVERYDAY!</h2>
+          <p class="ua-hint">1) Натисни на слово в рамці. &nbsp;2) Натисни на правильний кошик нижче!</p>
+        </div>
+        <button class="speak-btn" onclick="speak('Tap a phrase, then tap the matching box: play, do, go, or everyday.')">🔊 Listen</button>
+      </div>
+      <div class="sorter-bank" id="sorter-bank"></div>
+      <div class="buckets-grid" id="buckets-grid"></div>
+      <div class="cheer-box" id="cheer-sort"></div>
+</div>
+    </section>
+
+    <!-- ACTIVITY 3: SPELLING LAB (LETTERS + TYPING) -->
+    <section class="stage" id="act-spelling">
+      <div class="stage-header">
+        <div>
+          <span class="stage-tag">🔤 Activity 3 • Spelling Lab (Написання по літерах)</span>
+          <h2 class="stage-title">Build Words from Letters &amp; Type to Spell!</h2>
+          <p class="ua-hint">Склади слово з літер вгорі та надрукуй англійське слово/фразу в полі нижче для перевірки!</p>
+        </div>
+        <button class="speak-btn" onclick="speak('Listen, build the word with letters, and type it in the box!')">🔊 Listen</button>
+      </div>
+      <div class="spell-grid" id="spell-grid"></div>
+      <div class="cheer-box" id="cheer-spell"></div>
+</div>
+    </section>
+
+    <!-- ACTIVITY 4: LISTENING LAB (AUDIO -> RECOGNIZE) -->
+    <section class="stage" id="act-listening">
+      <div class="stage-header">
+        <div>
+          <span class="stage-tag">🎧 Activity 4 • Listening Lab (Слухання на слух)</span>
+          <h2 class="stage-title">Listen Carefully &amp; Pick What You Hear!</h2>
+          <p class="ua-hint">Натисни 🔊, уважно послухай британську вимову (<b>en-GB</b>) та обери правильну фразу!</p>
+        </div>
+      </div>
+      <div id="listening-drills"></div>
+      <div class="cheer-box" id="cheer-listen"></div>
+</div>
+    </section>
+
+    <!-- ACTIVITY 5: SENTENCE TILES + FINISH AWARD -->
+    <section class="stage" id="act-tiles">
+      <div class="stage-header">
+        <div>
+          <span class="stage-tag">🚂 Activity 5 • Word-Tile Phrases &amp; Award</span>
+          <h2 class="stage-title">Put the Word Tiles in Order!</h2>
+          <p class="ua-hint">Збери фрази та короткі речення з плиток — і отримай нагороду!</p>
+        </div>
+      </div>
+      <div id="tile-puzzles"></div>
+      <div class="cheer-box" id="cheer-tiles"></div>
+
+      <div style="margin-top:16px;">
+        <button class="action-btn" onclick="finishVocabHomework()">🎉 Finish Vocabulary Homework (+25 XP)</button>
+      </div>
+
+      <div class="award-banner" id="award-box" style="display:none;">
+        <div style="font-size:2.3rem;">🌟🧠🏆</div>
+        <h3 style="margin:6px 0; color:#15803d;">Ти неймовірна, Іро!</h3>
+        <p style="margin:0; font-weight:800;">Ти протренувала запам’ятовування, написання та слухання всіх слів!</p>
+      </div>
+</div>
+    </section>
+  </main>
+
+  <script>
+    let xp = 0;
+    let speechRate = 0.75;
+    const solvedSet = new Set();
+
+    const encouragingLines = [
+      "Ой, це слово просто вирішило пограти в хованки! 🙈 Я знаю, ти точно можеш — давай ще разочок, без поспіху!",
+      "Не біда! Навіть супергерої іноді натискають не туди 🦸‍♀️ Спробуй ще раз — у тебе обов'язково вийде!",
+      "Мабуть, ти трохи відволіклася або просто розминаєш мозок 🧠 Давай спробуємо ще — я в тебе вірю!",
+      "Майже! Ще одна спроба — і слово буде твоє на 100%! 🌟"
+    ];
+
+    const praiseLines = [
+      "Супер! 🔥 Дуже круто!",
+      "Бінго! 🌟 Ти влучила прямо в ціль!",
+      "Молодець, Іро! 💪 Так тримати!",
+      "Вау, як класно виходить! 🚀"
+    ];
+
+    function showCheer(boxId, isSuccess, customMsg) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      box.className = "cheer-box show " + (isSuccess ? "celebration" : "encouragement");
+      box.textContent = customMsg || (isSuccess
+        ? praiseLines[Math.floor(Math.random() * praiseLines.length)]
+        : encouragingLines[Math.floor(Math.random() * encouragingLines.length)]);
+    }
+
+    function addXP(pts) {
+      xp += pts;
+      document.getElementById("xp-display").textContent = `⭐ ${xp} XP`;
+      playChime();
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.11, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.23);
+      } catch (e) {}
+    }
+
+    function setRate(rate, btn) {
+      speechRate = rate;
+      document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-GB";
+      u.rate = speechRate;
+      const voices = window.speechSynthesis.getVoices();
+      const gb = voices.find(v => v.lang && v.lang.toLowerCase().includes("en-gb"))
+              || voices.find(v => v.name && v.name.toLowerCase().includes("uk"));
+      if (gb) u.voice = gb;
+      window.speechSynthesis.speak(u);
+    }
+
+    function toggleCeltaPlan() {
+      const panel = document.getElementById("celta-panel");
+      const btn = document.getElementById("celta-toggle-btn");
+      const open = panel.classList.toggle("open");
+      btn.classList.toggle("celta-active", open);
+      btn.textContent = open ? "🎓 Student Mode" : "👩‍🏫 CELTA Plan & Keys";
+    }
+
+    /* 1. Blur Memory Cards */
+    const blurWords = [
+      { ua: "🗣️ говорити по телефону", en: "talk on the phone" },
+      { ua: "💻 сидіти в інтернеті", en: "surf the Net" },
+      { ua: "👫 гуляти з друзями", en: "hang out with friends" },
+      { ua: "📖 читати журнали", en: "read magazines" },
+      { ua: "🛍️ ходити по магазинах", en: "go shopping" },
+      { ua: "📀 дивитися DVD", en: "watch DVDs" },
+      { ua: "🎧 слухати музику", en: "listen to music" },
+      { ua: "🎬 ходити в кіно", en: "go to the cinema" },
+      { ua: "♟️ грати в шахи", en: "play chess" },
+      { ua: "🏓 грати в настільний теніс", en: "play table tennis" },
+      { ua: "🏃‍♀️ займатися атлекою", en: "do athletics" },
+      { ua: "🤸 займатися гімнастикою", en: "do gymnastics" },
+      { ua: "🏊 ходити на плавання", en: "go swimming" },
+      { ua: "🏐 грати у волейбол", en: "play volleyball" },
+      { ua: "🥤 пити (сік / чай)", en: "drink" },
+      { ua: "🥣 снідати (I ... / she ...)", en: "have / has breakfast" },
+      { ua: "📚 робити домашнє завдання", en: "do homework" },
+      { ua: "🪮 розчісувати волосся", en: "comb my hair" }
+    ];
+
+    function renderBlurRecallGrid() {
+      const grid = document.getElementById("blur-recall-grid");
+      grid.innerHTML = "";
+      blurWords.forEach((item, i) => {
+        const card = document.createElement("div");
+        card.className = "blur-card";
+        card.innerHTML = `
+          <div class="blur-ua-prompt">${item.ua}</div>
+          <div class="blurred-secret" title="Click to reveal">${item.en}</div>
+          <div class="blur-actions">
+            <button class="speak-btn mini-audio" onclick="speak('${item.en.replace("/", "or")}')">🔊 Hint</button>
+            <button class="speak-btn mini-audio" id="rev-${i}">👁️ Show</button>
+          </div>
+        `;
+        const secretEl = card.querySelector(".blurred-secret");
+        const revBtn = card.querySelector("#rev-" + i);
+
+        function revealCard() {
+          card.classList.add("revealed");
+          speak(item.en.replace("/", "or"));
+          if (!solvedSet.has("blur_" + i)) {
+            solvedSet.add("blur_" + i);
+            addXP(4);
+          }
+          showCheer("cheer-memory", true, `✨ Відкрито: "${item.en}"! Повтори вголос ще раз!`);
+        }
+
+        secretEl.onclick = revealCard;
+        revBtn.onclick = revealCard;
+        grid.appendChild(card);
+      });
+    }
+
+    let allRevealed = false;
+    function toggleAllBlur() {
+      allRevealed = !allRevealed;
+      document.querySelectorAll(".blur-card").forEach(c => c.classList.toggle("revealed", allRevealed));
+    }
+
+    /* 2. Verb Sorter */
+    const sortWords = [
+      { id: "sw1", text: "chess", bucket: "PLAY" },
+      { id: "sw2", text: "table tennis", bucket: "PLAY" },
+      { id: "sw3", text: "volleyball", bucket: "PLAY" },
+      { id: "sw4", text: "homework", bucket: "DO" },
+      { id: "sw5", text: "gymnastics", bucket: "DO" },
+      { id: "sw6", text: "athletics", bucket: "DO" },
+      { id: "sw7", text: "swimming", bucket: "GO" },
+      { id: "sw8", text: "shopping", bucket: "GO" },
+      { id: "sw9", text: "to the cinema", bucket: "GO" },
+      { id: "sw10", text: "comb my hair", bucket: "EVERYDAY" },
+      { id: "sw11", text: "surf the Net", bucket: "EVERYDAY" },
+      { id: "sw12", text: "talk on the phone", bucket: "EVERYDAY" }
+    ];
+
+    const bucketDefs = [
+      { id: "PLAY", label: "🎮 PLAY ...", bg: "#dbeafe", fg: "#1e3a8a" },
+      { id: "DO", label: "⚡ DO ...", bg: "#fef3c7", fg: "#92400e" },
+      { id: "GO", label: "🚀 GO ...", bg: "#fce7f3", fg: "#9d174d" },
+      { id: "EVERYDAY", label: "🌟 EVERYDAY / FREE TIME", bg: "#dcfce7", fg: "#14532d" }
+    ];
+
+    let selectedSortWord = null;
+
+    function renderSorter() {
+      const bank = document.getElementById("sorter-bank");
+      const grid = document.getElementById("buckets-grid");
+      bank.innerHTML = "";
+      grid.innerHTML = "";
+
+      sortWords.forEach(w => {
+        const chip = document.createElement("button");
+        chip.className = "sort-chip";
+        chip.id = "chip-" + w.id;
+        chip.textContent = w.text;
+        chip.onclick = () => {
+          document.querySelectorAll(".sort-chip").forEach(c => c.classList.remove("selected"));
+          chip.classList.add("selected");
+          selectedSortWord = w;
+          speak(w.text);
+        };
+        bank.appendChild(chip);
+      });
+
+      bucketDefs.forEach(b => {
+        const box = document.createElement("div");
+        box.className = "bucket-box";
+        box.innerHTML = `
+          <div class="bucket-title" style="background:${b.bg}; color:${b.fg};">${b.label}</div>
+          <div class="bucket-items" id="b-items-${b.id}"></div>
+        `;
+        box.onclick = () => {
+          if (!selectedSortWord) {
+            showCheer("cheer-sort", false, "Спочатку натисни на слово вгорі, а потім на кошик! 👆 Я знаю, ти зможеш!");
+            return;
+          }
+          if (selectedSortWord.bucket === b.id) {
+            const full = b.id === "EVERYDAY" ? selectedSortWord.text : `${b.id.toLowerCase()} ${selectedSortWord.text}`;
+            const badge = document.createElement("span");
+            badge.className = "sorted-badge";
+            badge.textContent = "✓ " + full;
+            document.getElementById("b-items-" + b.id).appendChild(badge);
+            document.getElementById("chip-" + selectedSortWord.id).remove();
+            speak(full);
+            addXP(5);
+            showCheer("cheer-sort", true, `Чудово! "${full}" на своєму місці! 🌟`);
+            selectedSortWord = null;
+          } else {
+            showCheer("cheer-sort", false);
+          }
+        };
+        grid.appendChild(box);
+      });
+    }
+
+    /* 3. Spelling Lab (Letters + Typing) */
+    const spellTargets = [
+      { id: "sp1", target: "SWIMMING", hint: "🏊 плавання (go ...)", say: "swimming" },
+      { id: "sp2", target: "GYMNASTICS", hint: "🤸 гімнастика (do ...)", say: "gymnastics" },
+      { id: "sp3", target: "CINEMA", hint: "🎬 кіно (go to the ...)", say: "cinema" },
+      { id: "sp4", target: "MAGAZINES", hint: "📖 журнали (read ...)", say: "magazines" }
+    ];
+
+    function renderSpellLab() {
+      const grid = document.getElementById("spell-grid");
+      grid.innerHTML = "";
+      spellTargets.forEach(item => {
+        const box = document.createElement("div");
+        box.className = "spell-box";
+        const letters = item.target.split("").sort(() => Math.random() - 0.5);
+        let built = "";
+
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:800; font-size:0.88rem;">${item.hint}</span>
+            <div>
+              <button class="speak-btn mini-audio" onclick="speak('${item.say}')">🔊</button>
+              <button class="speak-btn mini-audio" id="clr-${item.id}">🔄</button>
+            </div>
+          </div>
+          <div class="spell-slots" id="sl-${item.id}">...</div>
+          <div id="lt-${item.id}"></div>
+          <input type="text" class="type-spell-input" id="inp-${item.id}" placeholder="Напиши слово тут..." />
+        `;
+        grid.appendChild(box);
+
+        const sl = document.getElementById("sl-" + item.id);
+        const lt = document.getElementById("lt-" + item.id);
+        const inp = document.getElementById("inp-" + item.id);
+
+        letters.forEach(ch => {
+          const b = document.createElement("button");
+          b.className = "letter-btn";
+          b.textContent = ch;
+          b.onclick = () => {
+            if (b.disabled) return;
+            b.disabled = true;
+            b.style.opacity = "0.35";
+            built += ch;
+            sl.textContent = built;
+            inp.value = built.toLowerCase();
+            if (built === item.target) {
+              box.classList.add("solved");
+              speak(item.say);
+              if (!solvedSet.has(item.id)) {
+                solvedSet.add(item.id);
+                addXP(10);
+              }
+              showCheer("cheer-spell", true, `🎉 Вау! Ти чудово написала "${item.say}"!`);
+            } else if (built.length === item.target.length) {
+              showCheer("cheer-spell", false);
+            }
+          };
+          lt.appendChild(b);
+        });
+
+        inp.onchange = () => {
+          if (inp.value.trim().toUpperCase() === item.target) {
+            box.classList.add("solved");
+            speak(item.say);
+            if (!solvedSet.has("type_" + item.id)) {
+              solvedSet.add("type_" + item.id);
+              addXP(8);
+            }
+            showCheer("cheer-spell", true, `✍️ Супер-написання: "${item.say}"!`);
+          } else {
+            showCheer("cheer-spell", false);
+          }
+        };
+
+        document.getElementById("clr-" + item.id).onclick = () => {
+          built = "";
+          sl.textContent = "...";
+          inp.value = "";
+          box.classList.remove("solved");
+          lt.querySelectorAll(".letter-btn").forEach(btn => { btn.disabled = false; btn.style.opacity = "1"; });
+        };
+      });
+    }
+
+    /* 4. Listening Lab */
+    const listeningItems = [
+      { id: "ld1", say: "surf the Net", opts: ["surf the Net", "go shopping"], ans: "surf the Net" },
+      { id: "ld2", say: "play table tennis", opts: ["do athletics", "play table tennis"], ans: "play table tennis" },
+      { id: "ld3", say: "comb my hair", opts: ["comb my hair", "drink juice"], ans: "comb my hair" },
+      { id: "ld4", say: "hang out with friends", opts: ["watch DVDs", "hang out with friends"], ans: "hang out with friends" }
+    ];
+
+    function renderListeningDrills() {
+      const wrap = document.getElementById("listening-drills");
+      wrap.innerHTML = "";
+      listeningItems.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "listen-card";
+        card.id = "lcard-" + item.id;
+        card.innerHTML = `
+          <div>
+            <button class="speak-btn mini-audio" onclick="speak('${item.say}')">🔊 Listen #${idx + 1}</button>
+            <span style="font-weight:800; margin-left:8px;">Що ти почула?</span>
+          </div>
+          <div class="choice-group">
+            ${item.opts.map(o => `<button class="choice-btn" onclick="checkListenPick(this, '${item.id}', '${item.ans}')">${o}</button>`).join("")}
+          </div>
+        `;
+        wrap.appendChild(card);
+      });
+    }
+
+    function checkListenPick(btn, id, ans) {
+      const group = btn.parentElement;
+      group.querySelectorAll(".choice-btn").forEach(b => b.classList.remove("correct", "wrong"));
+      if (btn.textContent.trim() === ans) {
+        btn.classList.add("correct");
+        document.getElementById("lcard-" + id).classList.add("solved");
+        speak(ans);
+        if (!solvedSet.has(id)) {
+          solvedSet.add(id);
+          addXP(10);
+        }
+        showCheer("cheer-listen", true, `🎧 Чудовий слух! Це "${ans}"!`);
+      } else {
+        btn.classList.add("wrong");
+        showCheer("cheer-listen", false);
+      }
+    }
+
+    /* 5. Word-Tile Builders */
+    const tileTasks = [
+      { id: "tp1", words: ["She", "has breakfast", "and", "combs her hair."], shuffled: ["combs her hair.", "She", "and", "has breakfast"] },
+      { id: "tp2", words: ["We", "hang out with friends", "and", "listen to music."], shuffled: ["listen to music.", "hang out with friends", "We", "and"] },
+      { id: "tp3", words: ["My brother", "plays table tennis", "on Fridays."], shuffled: ["on Fridays.", "plays table tennis", "My brother"] },
+      { id: "tp4", words: ["I", "do homework", "and", "read magazines."], shuffled: ["read magazines.", "I", "and", "do homework"] }
+    ];
+
+    function renderTilePuzzles() {
+      const container = document.getElementById("tile-puzzles");
+      container.innerHTML = "";
+      tileTasks.forEach((task, idx) => {
+        const box = document.createElement("div");
+        box.className = "tile-puzzle";
+        let chosen = [];
+
+        box.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-weight:800;">${idx + 1}. Збери речення:</span>
+            <div>
+              <button class="speak-btn mini-audio" onclick="speak('${task.words.join(" ")}')">🔊 Hint</button>
+              <button class="speak-btn mini-audio" id="rst-${task.id}">🔄 Reset</button>
+            </div>
+          </div>
+          <div class="tile-answer-bar" id="bar-${task.id}"></div>
+          <div class="tile-bank" id="bnk-${task.id}"></div>
+        `;
+        container.appendChild(box);
+
+        const bar = document.getElementById("bar-" + task.id);
+        const bnk = document.getElementById("bnk-" + task.id);
+
+        function redraw() {
+          bar.innerHTML = chosen.map(w => `<span class="word-tile in-slot">${w}</span>`).join("");
+          if (chosen.length === task.words.length) {
+            if (chosen.join(" ") === task.words.join(" ")) {
+              box.classList.add("solved");
+              speak(task.words.join(" "));
+              if (!solvedSet.has(task.id)) {
+                solvedSet.add(task.id);
+                addXP(10);
+              }
+              showCheer("cheer-tiles", true, `🚂 Речення зібрано ідеально! Ти молодець!`);
+            } else {
+              showCheer("cheer-tiles", false, `${encouragingLines[Math.floor(Math.random() * encouragingLines.length)]} Натисни 🔄 Reset і спробуй ще!`);
+            }
+          }
+        }
+
+        task.shuffled.forEach(w => {
+          const btn = document.createElement("button");
+          btn.className = "word-tile";
+          btn.textContent = w;
+          btn.onclick = () => {
+            if (btn.disabled) return;
+            btn.disabled = true;
+            btn.style.opacity = "0.35";
+            chosen.push(w);
+            redraw();
+          };
+          bnk.appendChild(btn);
+        });
+
+        document.getElementById("rst-" + task.id).onclick = () => {
+          chosen = [];
+          bnk.querySelectorAll(".word-tile").forEach(b => { b.disabled = false; b.style.opacity = "1"; });
+          box.classList.remove("solved");
+          redraw();
+        };
+      });
+    }
+
+    function finishVocabHomework() {
+      if (!solvedSet.has("finish_vocab_hw")) {
+        solvedSet.add("finish_vocab_hw");
+        addXP(25);
+      }
+      document.getElementById("award-box").style.display = "block";
+      launchConfetti();
+    }
+
+    function toggleDrawer(id) { document.getElementById(id).classList.toggle("open"); }
+    function saveNote(el) { localStorage.setItem("ira_vhw_" + el.dataset.note, el.value); }
+    function loadNotes() {
+      document.querySelectorAll("textarea[data-note]").forEach(el => {
+        const v = localStorage.getItem("ira_vhw_" + el.dataset.note);
+        if (v) el.value = v;
+      });
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#2563eb", "#16a34a", "#facc15", "#ea580c", "#7c3aed"];
+      const pieces = Array.from({ length: 95 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        r: 5 + Math.random() * 6,
+        d: 2 + Math.random() * 4,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frame = 0;
+      function draw() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.d;
+          p.x += Math.sin(frame * 0.05 + p.r) * 1.5;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.r, p.r * 0.6);
+        });
+        if (frame < 135) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    renderBlurRecallGrid();
+    renderSorter();
+    renderSpellLab();
+    renderListeningDrills();
+    renderTilePuzzles();
+    loadNotes();
+  </script>
+</body>
+</html>
